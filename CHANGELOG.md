@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Add standalone `ags-login` binary that opens an interactive PTY session to a sandbox instance without reading any config or calling the control plane; it accepts the instance ID, access token, region, and base domain directly via flags (`--region`, `--domain`, `--token`, `--user`) or the corresponding `AGS_REGION` / `AGS_DOMAIN` / `AGS_ACCESS_TOKEN` / `AGS_SANDBOX_USER` environment variables, and connects to `49983-<instance-id>.<region>.<domain>` by reusing the same PTY logic as `ags instance login --mode pty`. `--domain` defaults to `tencentags.com` and may be omitted for the public Tencent Cloud data plane
+
 ## [0.4.0] - 2026-04-28
 
 ### Added

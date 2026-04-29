@@ -1,7 +1,9 @@
-.PHONY: build install clean test lint help man install-man
+.PHONY: build build-login build-all install install-login clean test lint help man install-man
 
 # Binary name
 BINARY_NAME=ags
+LOGIN_BINARY_NAME=ags-login
+LOGIN_PKG=./cmd/agslogin
 
 # Build directory
 BUILD_DIR=build
@@ -22,14 +24,19 @@ BUILD_TIME ?= $(shell date -u '+%Y-%m-%d_%H:%M:%S')
 LDFLAGS=-ldflags "-s -w -X main.Version=$(VERSION) -X main.Commit=$(COMMIT) -X main.BuildTime=$(BUILD_TIME)"
 
 # Default target
-all: build
+all: build build-login
 
-## build: Build the binary
+## build: Build the main binary (ags)
 build:
 	@echo "Building $(BINARY_NAME)..."
 	$(GOBUILD) $(LDFLAGS) -o $(BINARY_NAME) .
 
-## build-all: Build for multiple platforms
+## build-login: Build the standalone PTY login binary (ags-login)
+build-login:
+	@echo "Building $(LOGIN_BINARY_NAME)..."
+	$(GOBUILD) $(LDFLAGS) -o $(LOGIN_BINARY_NAME) $(LOGIN_PKG)
+
+## build-all: Build both binaries for multiple platforms
 build-all: build-linux build-darwin build-windows
 
 build-linux:
@@ -37,34 +44,45 @@ build-linux:
 	@mkdir -p $(BUILD_DIR)
 	GOOS=linux GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-linux-amd64 .
 	GOOS=linux GOARCH=arm64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-linux-arm64 .
+	GOOS=linux GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(LOGIN_BINARY_NAME)-linux-amd64 $(LOGIN_PKG)
+	GOOS=linux GOARCH=arm64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(LOGIN_BINARY_NAME)-linux-arm64 $(LOGIN_PKG)
 
 build-darwin:
 	@echo "Building for macOS..."
 	@mkdir -p $(BUILD_DIR)
 	GOOS=darwin GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-darwin-amd64 .
 	GOOS=darwin GOARCH=arm64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-darwin-arm64 .
+	GOOS=darwin GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(LOGIN_BINARY_NAME)-darwin-amd64 $(LOGIN_PKG)
+	GOOS=darwin GOARCH=arm64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(LOGIN_BINARY_NAME)-darwin-arm64 $(LOGIN_PKG)
 
 build-windows:
 	@echo "Building for Windows..."
 	@mkdir -p $(BUILD_DIR)
 	GOOS=windows GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME)-windows-amd64.exe .
+	GOOS=windows GOARCH=amd64 $(GOBUILD) $(LDFLAGS) -o $(BUILD_DIR)/$(LOGIN_BINARY_NAME)-windows-amd64.exe $(LOGIN_PKG)
 
-## install: Install the binary to /usr/local/bin
+## install: Install the main binary to /usr/local/bin
 install: build
 	@echo "Installing $(BINARY_NAME) to /usr/local/bin..."
 	@sudo cp $(BINARY_NAME) /usr/local/bin/$(BINARY_NAME)
 	@echo "Done."
 
-## uninstall: Remove the binary from /usr/local/bin
+## install-login: Install the ags-login binary to /usr/local/bin
+install-login: build-login
+	@echo "Installing $(LOGIN_BINARY_NAME) to /usr/local/bin..."
+	@sudo cp $(LOGIN_BINARY_NAME) /usr/local/bin/$(LOGIN_BINARY_NAME)
+	@echo "Done."
+
+## uninstall: Remove both binaries from /usr/local/bin
 uninstall:
-	@echo "Removing $(BINARY_NAME) from /usr/local/bin..."
-	@sudo rm -f /usr/local/bin/$(BINARY_NAME)
+	@echo "Removing binaries from /usr/local/bin..."
+	@sudo rm -f /usr/local/bin/$(BINARY_NAME) /usr/local/bin/$(LOGIN_BINARY_NAME)
 	@echo "Done."
 
 ## clean: Clean build artifacts
 clean:
 	@echo "Cleaning..."
-	@rm -f $(BINARY_NAME)
+	@rm -f $(BINARY_NAME) $(LOGIN_BINARY_NAME)
 	@rm -rf $(BUILD_DIR)
 	@echo "Done."
 

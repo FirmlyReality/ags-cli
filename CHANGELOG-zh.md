@@ -2,6 +2,11 @@
 
 本项目的所有重要更改都将记录在此文件中。
 
+## [未发布]
+
+### 新增
+- 新增独立二进制 `ags-login`，可在不读取任何配置文件、不调用控制面的情况下直接打开到沙箱实例的交互式 PTY 会话；通过 `--region`、`--domain`、`--token`、`--user` 等参数（或对应的 `AGS_REGION` / `AGS_DOMAIN` / `AGS_ACCESS_TOKEN` / `AGS_SANDBOX_USER` 环境变量）传入实例 ID、访问令牌、区域与基础域名，连接目标为 `49983-<instance-id>.<region>.<domain>`，底层 PTY 逻辑与 `ags instance login --mode pty` 完全复用。`--domain` 默认值为 `tencentags.com`，公网腾讯云数据面可省略该参数
+
 ## [0.4.0] - 2026-04-28
 
 ### 新增
